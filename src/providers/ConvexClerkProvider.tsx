@@ -1,19 +1,17 @@
 "use client";
-
-import { ClerkProvider, useAuth } from "@clerk/nextjs";
+import { ReactNode, useMemo } from "react";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
+import { useAuth } from "@clerk/nextjs";
 
-const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+export default function ConvexClerkProvider({ children }: { children: ReactNode }) {
+  const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL || "http://127.0.0.1:3210";
+  const client = useMemo(() => new ConvexReactClient(convexUrl), [convexUrl]);
 
-function ConvexClerkProvider({ children }: { children: React.ReactNode }) {
+  // ⚠️ Ce provider utilise getToken({ template: "convex" }) => le JWT aura bien aud="convex"
   return (
-    <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY!}>
-      <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
-        {children}
-      </ConvexProviderWithClerk>
-    </ClerkProvider>
+    <ConvexProviderWithClerk client={client} useAuth={useAuth}>
+      {children}
+    </ConvexProviderWithClerk>
   );
 }
-
-export default ConvexClerkProvider;

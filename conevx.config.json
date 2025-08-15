@@ -1,0 +1,4 @@
+{
+  "project": "smartfit-ai",
+  "auth": "convex/auth.config.ts"
+}
